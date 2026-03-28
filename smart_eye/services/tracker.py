@@ -17,41 +17,61 @@ class ScreenTimeTracker:
         self._elapsed_seconds = 0
         self._breaks_taken = 0
         self._breaks_skipped = 0
+        self._paused = False
 
     def start(self) -> None:
         with self._lock:
             if self._running:
                 return
             self._running = True
+            self._paused = False
             self._session_start = datetime.now()
             self._thread = threading.Thread(target=self._run, daemon=True)
             self._thread.start()
 
     def stop(self) -> None:
+        session_duration = 0
         with self._lock:
             if not self._running:
                 return
             self._running = False
+            self._paused = False
+            session_duration = self._elapsed_seconds
 
         if self._thread is not None:
             self._thread.join(timeout=1)
 
         if self._session_start is not None:
             end = datetime.now()
-            duration = int((end - self._session_start).total_seconds())
             self.database.log_screen_session(
                 day=date.today().isoformat(),
                 start_time=self._session_start.isoformat(),
                 end_time=end.isoformat(),
-                duration=duration,
+                duration=session_duration,
             )
+        with self._lock:
+            self._elapsed_seconds = 0
         self.persist_summary()
+
+    def pause(self) -> None:
+        with self._lock:
+            if self._running:
+                self._paused = True
+
+    def resume(self) -> None:
+        with self._lock:
+            if self._running:
+                self._paused = False
+
+    def is_paused(self) -> bool:
+        with self._lock:
+            return self._paused
 
     def _run(self) -> None:
         while self._running:
             time.sleep(1)
             with self._lock:
-                if self._running:
+                if self._running and not self._paused:
                     self._elapsed_seconds += 1
 
     def get_elapsed_seconds(self) -> int:
