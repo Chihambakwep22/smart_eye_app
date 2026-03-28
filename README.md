@@ -15,6 +15,7 @@ Smart Eye is a Python desktop application that helps users follow the 20-20-20 r
 ## Features
 
 - User consent gate: monitoring can only start after user enables consent checkbox
+- Refined, modern dashboard UI with styled metric cards and improved readability
 - Dashboard with live statistics:
     - Current session screen time
     - Current session webcam active time
@@ -23,9 +24,14 @@ Smart Eye is a Python desktop application that helps users follow the 20-20-20 r
     - CPU and RAM snapshot
     - Lock status feedback
 - 20-20-20 reminder flow with break prompt
+- Reminder prompt appears above other apps during break time (always-on-top)
 - Optional screen lock on reminder
 - Lock/break flow pauses app tracking and reminder timing until break flow completes
 - Full-screen break countdown dialog
+- Hard control mode:
+    - Enforces full break countdown with no skip
+    - Keeps break dialog on top in full-screen mode
+    - Automatically enforces screen lock on each reminder (cannot be disabled while hard control is on)
 - Strict webcam mode:
     - Requires webcam tracking to be available before start
     - Forces webcam usage tracking when enabled
@@ -39,6 +45,7 @@ Smart Eye is a Python desktop application that helps users follow the 20-20-20 r
     - Webcam active time trend
     - Break compliance trend
 - Built-in tips on ways to reduce screen time
+- Offline adaptive suggestions based on daily time spent and active webcam ratio
 
 ## Supported Operating Systems (Current)
 
@@ -68,25 +75,37 @@ smart_eye_app/
     └── ui/
 ```
 
-## Setup
+## How To Run
 
-1. Create and activate a virtual environment.
-2. Install dependencies:
+### Fedora / Kali Linux
 
 ```bash
+cd smart_eye_app
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-3. Run the app:
-
-```bash
 python main.py
 ```
 
-4. In the app UI:
-- Enable `I allow Smart Eye monitoring on this device`.
-- Keep strict webcam mode enabled (recommended) or disable if you want monitoring without webcam requirement.
-- Click `Start Monitoring`.
+### Windows (PowerShell)
+
+```powershell
+cd smart_eye_app
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python main.py
+```
+
+### First Launch
+
+1. Enable `I allow Smart Eye monitoring on this device`.
+2. Keep strict webcam mode enabled (recommended) or disable it if webcam is not required.
+3. Click `Start Monitoring`.
+
+### Stop The App
+
+- Close the window normally, or press `Ctrl + C` in the terminal where it is running.
 
 ## Build (PyInstaller)
 
@@ -96,11 +115,79 @@ Linux:
 bash scripts/build_linux.sh
 ```
 
+Kali Linux:
+
+```bash
+bash scripts/build_kali.sh
+```
+
 Windows:
 
 ```bat
 scripts\build_windows.bat
 ```
+
+Windows build output:
+- `dist\\smart-eye.exe` (standalone app)
+- `dist\\smart-eye-setup.exe` (installer, if Inno Setup 6 is installed)
+
+Note: A Windows `.exe`/setup must be built on Windows (or a dedicated Windows toolchain). Linux hosts cannot natively generate a Windows installer without extra cross-build tooling.
+
+## Final Release Checklist
+
+### Fedora Release Checklist
+
+1. Activate environment and install dependencies.
+2. Build:
+
+```bash
+bash scripts/build_linux.sh
+```
+
+3. Verify artifact exists: `dist/smart-eye`.
+4. Smoke test:
+
+```bash
+timeout 10s ./dist/smart-eye || true
+```
+
+5. Confirm local data persistence path:
+    - `~/.local/share/smart_eye/smart_eye.db`
+
+### Kali Release Checklist
+
+1. On Kali machine, install dependencies.
+2. Build:
+
+```bash
+bash scripts/build_kali.sh
+```
+
+3. Verify artifact exists: `dist/smart-eye`.
+4. Smoke test:
+
+```bash
+timeout 10s ./dist/smart-eye || true
+```
+
+5. Confirm local data persistence path:
+    - `~/.local/share/smart_eye/smart_eye.db`
+
+### Windows Release Checklist
+
+1. On Windows machine, install Python and dependencies.
+2. Build:
+
+```bat
+scripts\build_windows.bat
+```
+
+3. Verify artifacts:
+    - `dist\\smart-eye.exe`
+    - `dist\\smart-eye-setup.exe` (if Inno Setup is installed)
+4. Run app and confirm monitoring, reminders, reports, and icon behavior.
+5. Confirm local data persistence path:
+    - `%APPDATA%\\SmartEye\\smart_eye.db`
 
 ## Git Workflow
 
@@ -114,7 +201,13 @@ git commit -m "Initial Smart Eye project scaffold"
 
 - The app pauses all internal monitoring services it controls during lock/break flow.
 - It does not force-pause unrelated third-party apps/processes system-wide.
+- It is fully offline-first. Core tracking, reminders, suggestions, and reports run locally without internet.
+- All data is saved on the installed PC in a local SQLite database (`smart_eye.db`).
+- Data location by OS:
+    - Linux (Fedora/Kali): `~/.local/share/smart_eye/smart_eye.db` (or `$XDG_DATA_HOME/smart_eye/smart_eye.db`)
+    - Windows: `%APPDATA%\\SmartEye\\smart_eye.db`
 - Webcam tracking requires camera permission and a working webcam device.
+- In hard control mode, lock-on-reminder is policy-enforced and cannot be turned off from the UI.
 
 ## Presentation Summary
 

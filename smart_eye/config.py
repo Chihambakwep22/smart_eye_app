@@ -1,3 +1,6 @@
+import os
+import platform
+import sys
 from pathlib import Path
 
 APP_NAME = "Smart Eye"
@@ -6,5 +9,25 @@ BREAK_DURATION_SECONDS = 20
 LOCK_AFTER_MINUTES = 20
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
+
+
+def _get_data_dir() -> Path:
+	os_name = platform.system().lower()
+	if os_name == "windows":
+		base = Path(os.getenv("APPDATA", str(Path.home() / "AppData" / "Roaming")))
+		return base / "SmartEye"
+
+	base = Path(os.getenv("XDG_DATA_HOME", str(Path.home() / ".local" / "share")))
+	return base / "smart_eye"
+
+
+def _get_resource_dir() -> Path:
+	if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+		return Path(sys._MEIPASS)
+	return BASE_DIR
+
+
+DATA_DIR = _get_data_dir()
 DB_PATH = DATA_DIR / "smart_eye.db"
+RESOURCE_DIR = _get_resource_dir()
+APP_ICON_PATH = RESOURCE_DIR / "smart eye icon" / "Screenshot_20260328_122405.png"

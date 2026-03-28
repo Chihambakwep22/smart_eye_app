@@ -1,6 +1,9 @@
+import warnings
 from typing import Optional
 
 from PyQt6.QtWidgets import QMessageBox, QWidget
+
+from smart_eye.config import APP_ICON_PATH
 
 try:
     from plyer import notification
@@ -14,7 +17,21 @@ class Notifier:
 
     def send(self, title: str, message: str) -> None:
         if notification is not None:
-            notification.notify(title=title, message=message, app_name="Smart Eye", timeout=5)
-            return
+            kwargs = {
+                "title": title,
+                "message": message,
+                "app_name": "Smart Eye",
+                "timeout": 5,
+            }
+            if APP_ICON_PATH.exists():
+                kwargs["app_icon"] = str(APP_ICON_PATH)
+            try:
+                with warnings.catch_warnings():
+                    warnings.filterwarnings("ignore", category=UserWarning, module=r"plyer\.platforms\.linux\.notification")
+                    notification.notify(**kwargs)
+                return
+            except Exception:
+                # If system notifications fail, always show the in-app fallback.
+                pass
 
         QMessageBox.information(self.parent, title, message)
