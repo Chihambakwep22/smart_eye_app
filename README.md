@@ -66,7 +66,10 @@ smart_eye_app/
 ├── README.md
 ├── scripts/
 │   ├── build_linux.sh
+│   ├── build_kali.sh
 │   └── build_windows.bat
+│   ├── install_fedora.sh
+│   └── uninstall_fedora.sh
 ├── data/
 └── smart_eye/
     ├── config.py
@@ -132,6 +135,30 @@ Windows build output:
 - `dist\\smart-eye-setup.exe` (installer, if Inno Setup 6 is installed)
 
 Note: A Windows `.exe`/setup must be built on Windows (or a dedicated Windows toolchain). Linux hosts cannot natively generate a Windows installer without extra cross-build tooling.
+
+## Fedora Install (One Command)
+
+1. Build first:
+
+```bash
+bash scripts/build_linux.sh
+```
+
+2. Install system-wide:
+
+```bash
+sudo bash scripts/install_fedora.sh
+```
+
+3. Launch:
+- App menu: `Smart Eye`
+- Terminal: `smart-eye`
+
+### Fedora Uninstall
+
+```bash
+sudo bash scripts/uninstall_fedora.sh
+```
 
 ## Final Release Checklist
 
