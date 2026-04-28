@@ -76,6 +76,17 @@ class Database:
                 )
                 """
             )
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS eye_metrics (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    blink_count INTEGER,
+                    ear REAL,
+                    drowsy BOOLEAN
+                )
+                """
+            )
 
     def log_screen_session(self, day: str, start_time: str, end_time: str, duration: int) -> None:
         with self._connect() as conn:
@@ -182,3 +193,67 @@ class Database:
             )
             rows = cursor.fetchall()
         return list(reversed(rows))
+
+    def log_eye_metrics(self, blink_count: int, ear: float, drowsy: bool) -> None:
+        """Log eye tracking metrics to the database.
+
+        Args:
+            blink_count: Number of blinks detected.
+            ear: Eye Aspect Ratio value.
+            drowsy: Whether drowsiness was detected.
+        """
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT INTO eye_metrics(blink_count, ear, drowsy) VALUES(?, ?, ?)",
+                (blink_count, ear, drowsy),
+            )
+
+    def fetch_recent_eye_metrics(self, limit: int = 100) -> list[tuple[int, float, bool, str]]:
+        """Fetch recent eye metrics from the database.
+
+        Args:
+            limit: Maximum number of records to fetch.
+
+        Returns:
+            List of (id, blink_count, ear, drowsy, timestamp) tuples.
+        """
+        with self._connect() as conn:
+            cursor = conn.execute(
+                """
+                SELECT id, blink_count, ear, drowsy, timestamp
+                FROM eye_metrics
+                ORDER BY timestamp DESC
+                LIMIT ?
+                """,
+                (limit,),
+            )
+            rows = cursor.fetchall()
+        return rows
+
+    def get_eye_metrics_summary(self) -> dict:
+        """Get summary statistics for eye metrics.
+
+        Returns:
+            Dictionary with average blink count, min/max EAR, drowsy count.
+        """
+        with self._connect() as conn:
+            cursor = conn.execute(
+                """
+                SELECT
+                    COALESCE(AVG(blink_count), 0) as avg_blinks,
+                    COALESCE(MIN(ear), 0) as min_ear,
+                    COALESCE(MAX(ear), 0) as max_ear,
+                    COALESCE(SUM(CASE WHEN drowsy THEN 1 ELSE 0 END), 0) as drowsy_count,
+                    COUNT(*) as total
+                FROM eye_metrics
+                WHERE timestamp >= datetime('now', '-7 days')
+                """
+            )
+            row = cursor.fetchone()
+        return {
+            "avg_blinks": row[0],
+            "min_ear": row[1],
+            "max_ear": row[2],
+            "drowsy_count": row[3],
+            "total": row[4],
+        }

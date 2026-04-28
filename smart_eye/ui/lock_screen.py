@@ -36,28 +36,71 @@ class BreakPromptDialog(QDialog):
         self.setStyleSheet(
             """
             QDialog {
-                background: #102230;
-                color: #F7FAFC;
-                border: 2px solid #39A0ED;
-                border-radius: 12px;
+                background: qlineargradient(
+                    x1: 0, y1: 0, x2: 0, y2: 1,
+                    stop: 0 #1A2735,
+                    stop: 0.5 #101F2A,
+                    stop: 1 #0D1B2A
+                );
+                color: #E8EEF4;
+                border: 2px solid rgba(57, 160, 237, 0.4);
+                border-radius: 20px;
             }
             QLabel#PromptTitle {
-                font-size: 18px;
+                font-size: 22px;
                 font-weight: 700;
+                color: #5CB8FF;
+                padding: 12px 0;
+            }
+            QLabel {
+                font-size: 15px;
+                color: #A0B8CC;
             }
             QPushButton {
-                background: #39A0ED;
-                color: #051923;
-                border: none;
-                border-radius: 8px;
+                background: qlineargradient(
+                    x1: 0, y1: 0, x2: 0, y2: 1,
+                    stop: 0 #2D5AA0,
+                    stop: 0.5 #1E4080,
+                    stop: 1 #1A3A70
+                );
+                color: #E8F0FA;
+                border: 1px solid rgba(93, 175, 255, 0.3);
+                border-radius: 10px;
+                font-size: 14px;
                 font-weight: 700;
-                padding: 8px 12px;
+                padding: 10px 24px;
+                min-width: 120px;
             }
             QPushButton:hover {
-                background: #5CB8FF;
+                background: qlineargradient(
+                    x1: 0, y1: 0, x2: 0, y2: 1,
+                    stop: 0 #3D6AAA,
+                    stop: 0.5 #2E5090,
+                    stop: 1 #254080
+                );
+                border: 1px solid rgba(120, 190, 255, 0.5);
+                box-shadow: 0 4px 15px rgba(57, 160, 237, 0.3);
+            }
+            QPushButton:pressed {
+                background: qlineargradient(
+                    x1: 0, y1: 0, x2: 0, y2: 1,
+                    stop: 0 #1E3A70,
+                    stop: 0.5 #153060,
+                    stop: 1 #102850
+                );
             }
             """
         )
+        
+        # Fade-in animation
+        self.setWindowOpacity(0)
+        from PyQt6.QtCore import QPropertyAnimation, QEasingCurve
+        fade = QPropertyAnimation(self, b"windowOpacity")
+        fade.setDuration(300)
+        fade.setStartValue(0)
+        fade.setEndValue(1)
+        fade.setEasingCurve(QEasingCurve.Type.OutCubic)
+        fade.start(QPropertyAnimation.DeletionPolicy.DeleteWhenStopped)
 
     def ask_break(self) -> bool:
         self.resize(450, 180)
@@ -114,25 +157,52 @@ class BreakLockDialog(QDialog):
         self.setStyleSheet(
             """
             QDialog {
-                background: #07141C;
-                color: #EFF6FF;
+                background: qlineargradient(
+                    x1: 0, y1: 0, x2: 0, y2: 1,
+                    stop: 0 #0F1A28,
+                    stop: 0.5 #0A1520,
+                    stop: 1 #081018
+                );
+                color: #E8EEF4;
+                border: 2px solid rgba(222, 100, 100, 0.4);
+                border-radius: 20px;
             }
             QLabel {
                 font-size: 24px;
-                font-weight: 600;
+                font-weight: 700;
+                color: #FFB86B;
             }
             QPushButton {
-                background: #E63946;
-                color: #FFFFFF;
-                border: none;
-                border-radius: 10px;
+                background: qlineargradient(
+                    x1: 0, y1: 0, x2: 0, y2: 1,
+                    stop: 0 #7A3A3A,
+                    stop: 0.5 #6A2A2A,
+                    stop: 1 #5A2020
+                );
+                color: #E8F0FA;
+                border: 1px solid rgba(222, 100, 100, 0.3);
+                border-radius: 12px;
                 font-size: 16px;
                 font-weight: 700;
-                padding: 10px 14px;
+                padding: 12px 24px;
+            }
+            QPushButton:hover {
+                background: qlineargradient(
+                    x1: 0, y1: 0, x2: 0, y2: 1,
+                    stop: 0 #8A4A4A,
+                    stop: 0.5 #7A3A3A,
+                    stop: 1 #6A2A2A
+                );
+                box-shadow: 0 4px 15px rgba(222, 100, 100, 0.4);
             }
             QPushButton:disabled {
-                background: #6B7280;
-                color: #E5E7EB;
+                background: qlineargradient(
+                    x1: 0, y1: 0, x2: 0, y2: 1,
+                    stop: 0 #2A2020,
+                    stop: 1 #1A1515
+                );
+                color: #4A4040;
+                border: 1px solid rgba(100, 80, 80, 0.2);
             }
             """
         )

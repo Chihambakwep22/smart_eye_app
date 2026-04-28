@@ -106,6 +106,23 @@ python main.py
 2. Keep strict webcam mode enabled (recommended) or disable it if webcam is not required.
 3. Click `Start Monitoring`.
 
+### Gemini API Setup
+
+Put your Gemini key in an environment variable before launching the app. The app reads any of these names:
+
+- `GOOGLE_API_KEY`
+- `GEMINI_API_KEY`
+- `SMART_EYE_GEMINI_API_KEY`
+
+Example on Linux:
+
+```bash
+export GOOGLE_API_KEY="your-api-key-here"
+python main.py
+```
+
+If you want it to persist, add the same `export ...` line to your shell profile such as `~/.bashrc` or `~/.zshrc`.
+
 ### Stop The App
 
 - Close the window normally, or press `Ctrl + C` in the terminal where it is running.
