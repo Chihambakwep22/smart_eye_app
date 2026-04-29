@@ -107,21 +107,31 @@ python main.py
 3. Click `Start Monitoring`.
 
 ### Gemini API Setup
+Put your Gemini key in an environment variable or a local `.env` file before launching the app. The app will read any of these names (in priority order):
 
-Put your Gemini key in an environment variable before launching the app. The app reads any of these names:
-
-- `GOOGLE_API_KEY`
-- `GEMINI_API_KEY`
 - `SMART_EYE_GEMINI_API_KEY`
+- `GEMINI_API_KEY`
+- `GOOGLE_API_KEY`
 
-Example on Linux:
+Quick options:
+
+- Using a `.env` file (recommended for local development): copy `.env.example` to `.env` and fill the value:
 
 ```bash
-export GOOGLE_API_KEY="your-api-key-here"
+cp .env.example .env
+# then edit .env and add your key, e.g.
+# SMART_EYE_GEMINI_API_KEY=your-gemini-key-here
 python main.py
 ```
 
-If you want it to persist, add the same `export ...` line to your shell profile such as `~/.bashrc` or `~/.zshrc`.
+- Using shell environment variables (temporary for the session):
+
+```bash
+export SMART_EYE_GEMINI_API_KEY="your-gemini-key-here"
+python main.py
+```
+
+To persist across shells, add the export line to your shell profile (e.g., `~/.bashrc` or `~/.zshrc`).
 
 ### Stop The App
 

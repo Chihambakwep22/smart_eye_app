@@ -6,31 +6,21 @@ from PyQt6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayo
 class BreakPromptDialog(QDialog):
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
-        self._accepted = False
+        self._accepted = True
 
         self.setWindowTitle("Smart Eye Break Reminder")
         self.setModal(True)
         self.setWindowModality(Qt.WindowModality.ApplicationModal)
         self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
 
-        title = QLabel("Time for a 20-20-20 break")
+        title = QLabel("Starting break now")
         title.setObjectName("PromptTitle")
-        message = QLabel("Look 20 feet away for 20 seconds. Start your break now?")
+        message = QLabel("20-20-20 break in progress. The break screen will take over immediately.")
         message.setWordWrap(True)
-
-        take_button = QPushButton("Start Break")
-        skip_button = QPushButton("Skip")
-        take_button.clicked.connect(self._accept_break)
-        skip_button.clicked.connect(self._skip_break)
-
-        button_row = QHBoxLayout()
-        button_row.addWidget(take_button)
-        button_row.addWidget(skip_button)
 
         layout = QVBoxLayout()
         layout.addWidget(title)
         layout.addWidget(message)
-        layout.addLayout(button_row)
         self.setLayout(layout)
 
         self.setStyleSheet(
@@ -79,7 +69,6 @@ class BreakPromptDialog(QDialog):
                     stop: 1 #254080
                 );
                 border: 1px solid rgba(120, 190, 255, 0.5);
-                box-shadow: 0 4px 15px rgba(57, 160, 237, 0.3);
             }
             QPushButton:pressed {
                 background: qlineargradient(
@@ -91,32 +80,8 @@ class BreakPromptDialog(QDialog):
             }
             """
         )
-        
-        # Fade-in animation
-        self.setWindowOpacity(0)
-        from PyQt6.QtCore import QPropertyAnimation, QEasingCurve
-        fade = QPropertyAnimation(self, b"windowOpacity")
-        fade.setDuration(300)
-        fade.setStartValue(0)
-        fade.setEndValue(1)
-        fade.setEasingCurve(QEasingCurve.Type.OutCubic)
-        fade.start(QPropertyAnimation.DeletionPolicy.DeleteWhenStopped)
-
     def ask_break(self) -> bool:
-        self.resize(450, 180)
-        self.show()
-        self.raise_()
-        self.activateWindow()
-        self.exec()
-        return self._accepted
-
-    def _accept_break(self) -> None:
-        self._accepted = True
-        self.accept()
-
-    def _skip_break(self) -> None:
-        self._accepted = False
-        self.reject()
+        return True
 
 
 class BreakLockDialog(QDialog):
@@ -193,7 +158,6 @@ class BreakLockDialog(QDialog):
                     stop: 0.5 #7A3A3A,
                     stop: 1 #6A2A2A
                 );
-                box-shadow: 0 4px 15px rgba(222, 100, 100, 0.4);
             }
             QPushButton:disabled {
                 background: qlineargradient(
@@ -206,7 +170,6 @@ class BreakLockDialog(QDialog):
             }
             """
         )
-
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._tick)
 

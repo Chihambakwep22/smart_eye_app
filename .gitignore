@@ -11,3 +11,4 @@ dist/
 *.spec
 .vscode/
 build_fedora.log
+.env

@@ -10,6 +10,12 @@ LOCK_AFTER_MINUTES = 20
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Load environment variables from a local .env file when available (optional)
+try:
+	from dotenv import load_dotenv
+	load_dotenv()
+except Exception:
+	pass
 
 def _get_data_dir() -> Path:
 	os_name = platform.system().lower()
@@ -31,3 +37,6 @@ DATA_DIR = _get_data_dir()
 DB_PATH = DATA_DIR / "smart_eye.db"
 RESOURCE_DIR = _get_resource_dir()
 APP_ICON_PATH = RESOURCE_DIR / "smart eye icon" / "Screenshot_20260328_122405.png"
+
+# API keys: prefer `SMART_EYE_GEMINI_API_KEY`, then `GEMINI_API_KEY`, then `GOOGLE_API_KEY`.
+GEMINI_API_KEY = os.getenv("SMART_EYE_GEMINI_API_KEY") or os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
